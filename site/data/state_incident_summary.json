@@ -1,256 +1,256 @@
 {
   "Alabama": {
-    "pct_no_u18": 0.859002406475607,
+    "pct_no_u18": 0.846532487420696,
     "pct_victim": 0.106650623495953,
     "pct_perp_excl_possession": 0.0553489389630278
   },
   "Alaska": {
-    "pct_no_u18": 0.866310160427808,
+    "pct_no_u18": 0.834224598930481,
     "pct_victim": 0.0926916221033868,
     "pct_perp_excl_possession": 0.0606060606060606
   },
   "Arizona": {
-    "pct_no_u18": 0.866564122284176,
+    "pct_no_u18": 0.849259757738896,
     "pct_victim": 0.099980772928283,
     "pct_perp_excl_possession": 0.0522976350701788
   },
   "Arkansas": {
-    "pct_no_u18": 0.837894736842105,
+    "pct_no_u18": 0.822894736842105,
     "pct_victim": 0.115263157894737,
     "pct_perp_excl_possession": 0.0731578947368421
   },
   "California": {
-    "pct_no_u18": 0.894996530722381,
+    "pct_no_u18": 0.885128363271914,
     "pct_victim": 0.0798704803022126,
     "pct_perp_excl_possession": 0.0356179168915273
   },
   "Colorado": {
-    "pct_no_u18": 0.863945578231292,
+    "pct_no_u18": 0.850977891156463,
     "pct_victim": 0.0971513605442177,
     "pct_perp_excl_possession": 0.0584608843537415
   },
   "Connecticut": {
-    "pct_no_u18": 0.893968253968254,
+    "pct_no_u18": 0.885396825396825,
     "pct_victim": 0.0812698412698413,
     "pct_perp_excl_possession": 0.0311111111111111
   },
   "Delaware": {
-    "pct_no_u18": 0.81145584725537,
+    "pct_no_u18": 0.7881861575179,
     "pct_victim": 0.140811455847255,
     "pct_perp_excl_possession": 0.0632458233890215
   },
   "District of Columbia": {
-    "pct_no_u18": 0.861963813783289,
+    "pct_no_u18": 0.859321000203293,
     "pct_victim": 0.114860744053669,
     "pct_perp_excl_possession": 0.0410652571660907
   },
   "Florida": {
-    "pct_no_u18": 0.858682426560056,
+    "pct_no_u18": 0.835448171968248,
     "pct_victim": 0.104814879193464,
     "pct_perp_excl_possession": 0.0555652123529753
   },
   "Georgia": {
-    "pct_no_u18": 0.841991808579435,
+    "pct_no_u18": 0.825393403750808,
     "pct_victim": 0.116619961198534,
     "pct_perp_excl_possession": 0.0668247467126536
   },
   "Hawaii": {
-    "pct_no_u18": 0.910714285714286,
+    "pct_no_u18": 0.901785714285714,
     "pct_victim": 0.068452380952381,
     "pct_perp_excl_possession": 0.0297619047619048
   },
   "Idaho": {
-    "pct_no_u18": 0.883928571428571,
+    "pct_no_u18": 0.860714285714286,
     "pct_victim": 0.0821428571428571,
     "pct_perp_excl_possession": 0.0589285714285714
   },
   "Illinois": {
-    "pct_no_u18": 0.856201318154584,
+    "pct_no_u18": 0.851241595100193,
     "pct_victim": 0.125923706810465,
     "pct_perp_excl_possession": 0.0263963784035683
   },
   "Indiana": {
-    "pct_no_u18": 0.85303047340605,
+    "pct_no_u18": 0.839424266276847,
     "pct_victim": 0.112672888788935,
     "pct_perp_excl_possession": 0.0536376925671877
   },
   "Iowa": {
-    "pct_no_u18": 0.821857923497268,
+    "pct_no_u18": 0.793989071038251,
     "pct_victim": 0.119672131147541,
     "pct_perp_excl_possession": 0.0836065573770492
   },
   "Kansas": {
-    "pct_no_u18": 0.838476953907816,
+    "pct_no_u18": 0.819238476953908,
     "pct_victim": 0.124248496993988,
     "pct_perp_excl_possession": 0.0633266533066132
   },
   "Kentucky": {
-    "pct_no_u18": 0.85270687693058,
+    "pct_no_u18": 0.830271500569013,
     "pct_victim": 0.118517314257844,
     "pct_perp_excl_possession": 0.0469842302064705
   },
   "Louisiana": {
-    "pct_no_u18": 0.838993329290479,
+    "pct_no_u18": 0.828759854457247,
     "pct_victim": 0.119693753790176,
     "pct_perp_excl_possession": 0.0629927228623408
   },
   "Maine": {
-    "pct_no_u18": 0.885245901639344,
+    "pct_no_u18": 0.866510538641686,
     "pct_victim": 0.0749414519906323,
     "pct_perp_excl_possession": 0.0444964871194379
   },
   "Maryland": {
-    "pct_no_u18": 0.886021299050177,
+    "pct_no_u18": 0.872109757267581,
     "pct_victim": 0.0918161757651348,
     "pct_perp_excl_possession": 0.0320445169337043
   },
   "Massachusetts": {
-    "pct_no_u18": 0.889905259719046,
+    "pct_no_u18": 0.867363606664489,
     "pct_victim": 0.0689317216595884,
     "pct_perp_excl_possession": 0.0519438092126756
   },
   "Michigan": {
-    "pct_no_u18": 0.881115641215715,
+    "pct_no_u18": 0.872498146775389,
     "pct_victim": 0.0995181616011861,
     "pct_perp_excl_possession": 0.0335433654558933
   },
   "Minnesota": {
-    "pct_no_u18": 0.864278752436647,
+    "pct_no_u18": 0.850146198830409,
     "pct_victim": 0.104288499025341,
     "pct_perp_excl_possession": 0.0497076023391813
   },
   "Mississippi": {
-    "pct_no_u18": 0.823930269413629,
+    "pct_no_u18": 0.813153724247227,
     "pct_victim": 0.11838351822504,
     "pct_perp_excl_possession": 0.0889064976228209
   },
   "Missouri": {
-    "pct_no_u18": 0.846601941747573,
+    "pct_no_u18": 0.836280020439448,
     "pct_victim": 0.126826775677057,
     "pct_perp_excl_possession": 0.0413898824731732
   },
   "Montana": {
-    "pct_no_u18": 0.857740585774059,
+    "pct_no_u18": 0.834728033472803,
     "pct_victim": 0.112970711297071,
     "pct_perp_excl_possession": 0.0669456066945607
   },
   "Nebraska": {
-    "pct_no_u18": 0.823746312684366,
+    "pct_no_u18": 0.803097345132743,
     "pct_victim": 0.117256637168142,
     "pct_perp_excl_possession": 0.0803834808259587
   },
   "Nevada": {
-    "pct_no_u18": 0.887128712871287,
+    "pct_no_u18": 0.860594059405941,
     "pct_victim": 0.0796039603960396,
     "pct_perp_excl_possession": 0.0514851485148515
   },
   "New Hampshire": {
-    "pct_no_u18": 0.887573964497041,
+    "pct_no_u18": 0.872781065088757,
     "pct_victim": 0.0680473372781065,
     "pct_perp_excl_possession": 0.0502958579881657
   },
   "New Jersey": {
-    "pct_no_u18": 0.89321468298109,
+    "pct_no_u18": 0.882276603633667,
     "pct_victim": 0.0847237671486837,
     "pct_perp_excl_possession": 0.0342973674453096
   },
   "New Mexico": {
-    "pct_no_u18": 0.859488354333715,
+    "pct_no_u18": 0.838487972508591,
     "pct_victim": 0.0897289041618939,
     "pct_perp_excl_possession": 0.0756013745704467
   },
   "New York": {
-    "pct_no_u18": 0.886894586894587,
+    "pct_no_u18": 0.879415954415954,
     "pct_victim": 0.0908119658119658,
     "pct_perp_excl_possession": 0.03497150997151
   },
   "North Carolina": {
-    "pct_no_u18": 0.848473915866946,
+    "pct_no_u18": 0.829424922433076,
     "pct_victim": 0.111479904755033,
     "pct_perp_excl_possession": 0.0619813839382351
   },
   "North Dakota": {
-    "pct_no_u18": 0.863117870722434,
+    "pct_no_u18": 0.847908745247148,
     "pct_victim": 0.0988593155893536,
     "pct_perp_excl_possession": 0.0570342205323194
   },
   "Ohio": {
-    "pct_no_u18": 0.838248597792654,
+    "pct_no_u18": 0.826005669139376,
     "pct_victim": 0.13491345515952,
     "pct_perp_excl_possession": 0.044930945057596
   },
   "Oklahoma": {
-    "pct_no_u18": 0.856316297010608,
+    "pct_no_u18": 0.837512054001929,
     "pct_victim": 0.0981195756991321,
     "pct_perp_excl_possession": 0.0672613307618129
   },
   "Oregon": {
-    "pct_no_u18": 0.898283800753453,
+    "pct_no_u18": 0.88781917120134,
     "pct_victim": 0.0782754290498116,
     "pct_perp_excl_possession": 0.0393470071159481
   },
   "Pennsylvania": {
-    "pct_no_u18": 0.874511873350924,
+    "pct_no_u18": 0.869709762532981,
     "pct_victim": 0.108232189973615,
     "pct_perp_excl_possession": 0.0294459102902375
   },
   "Rhode Island": {
-    "pct_no_u18": 0.892787524366472,
+    "pct_no_u18": 0.881091617933723,
     "pct_victim": 0.0818713450292398,
     "pct_perp_excl_possession": 0.0350877192982456
   },
   "South Carolina": {
-    "pct_no_u18": 0.853770341508137,
+    "pct_no_u18": 0.827412330964932,
     "pct_victim": 0.104056841622737,
     "pct_perp_excl_possession": 0.0671556268622507
   },
   "South Dakota": {
-    "pct_no_u18": 0.804878048780488,
+    "pct_no_u18": 0.783536585365854,
     "pct_victim": 0.134146341463415,
     "pct_perp_excl_possession": 0.103658536585366
   },
   "Tennessee": {
-    "pct_no_u18": 0.858458754831812,
+    "pct_no_u18": 0.839378238341969,
     "pct_victim": 0.108068097705403,
     "pct_perp_excl_possession": 0.0532938564026647
   },
   "Texas": {
-    "pct_no_u18": 0.847487001733102,
+    "pct_no_u18": 0.83369921047564,
     "pct_victim": 0.110148276526093,
     "pct_perp_excl_possession": 0.0649335644136337
   },
   "Utah": {
-    "pct_no_u18": 0.767857142857143,
+    "pct_no_u18": 0.726785714285714,
     "pct_victim": 0.154464285714286,
     "pct_perp_excl_possession": 0.126785714285714
   },
   "Vermont": {
-    "pct_no_u18": 0.945378151260504,
+    "pct_no_u18": 0.928571428571429,
     "pct_victim": 0.0336134453781513,
     "pct_perp_excl_possession": 0.0294117647058824
   },
   "Virginia": {
-    "pct_no_u18": 0.856505499066196,
+    "pct_no_u18": 0.841253372068894,
     "pct_victim": 0.115272878190496,
     "pct_perp_excl_possession": 0.0449263332641627
   },
   "Washington": {
-    "pct_no_u18": 0.860593971631206,
+    "pct_no_u18": 0.845079787234043,
     "pct_victim": 0.0970744680851064,
     "pct_perp_excl_possession": 0.0653812056737589
   },
   "West Virginia": {
-    "pct_no_u18": 0.913865546218487,
+    "pct_no_u18": 0.90266106442577,
     "pct_victim": 0.061624649859944,
     "pct_perp_excl_possession": 0.0336134453781513
   },
   "Wisconsin": {
-    "pct_no_u18": 0.844196721311475,
+    "pct_no_u18": 0.835672131147541,
     "pct_victim": 0.133245901639344,
     "pct_perp_excl_possession": 0.0382950819672131
   },
   "Wyoming": {
-    "pct_no_u18": 0.87,
+    "pct_no_u18": 0.825,
     "pct_victim": 0.1,
     "pct_perp_excl_possession": 0.065
   }

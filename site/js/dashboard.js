@@ -34,6 +34,23 @@
   if (incidents) {
     incidents.forEach((d) => (d.month = parseMonth(d.month)));
     incidents.sort((a, b) => a.month - b.month);
+    fillPossessionNote();
+  }
+
+  // "A note about the data": national effect of excluding possession-only
+  // incidents. Figures come from the national incident file; the sentence stays
+  // hidden if the columns it needs are missing.
+  function fillPossessionNote() {
+    const el = $("data-note-possession");
+    const need = ["total_incidents", "incidents_perp_child_youth", "incidents_perp_incl_possession_child_youth", "incidents_possession_only_child_youth"];
+    if (!el || !incidents.every((d) => need.every((k) => d[k] != null))) return;
+    const all = d3.sum(incidents, (d) => d.total_incidents);
+    const pct = (k) => `${Math.round((d3.sum(incidents, (d) => d[k]) / all) * 100)}%`;
+    $("data-note-possession-count").textContent = d3.format(",")(d3.sum(incidents, (d) => d.incidents_possession_only_child_youth));
+    $("data-note-perp-excl").textContent = pct("incidents_perp_child_youth");
+    $("data-note-perp-incl").textContent = pct("incidents_perp_incl_possession_child_youth");
+    el.hidden = false;
+    $("data-note-possession-shift").hidden = false;
   }
 
   stateRows.forEach((d) => (d.month = parseMonth(d.month)));
@@ -477,7 +494,7 @@
         statItem(g.cls, g.label, `${Math.round((d3.sum(incidents, (d) => d[g.key]) / all) * 100)}%`)
       ).join("");
     }
-    $("hl-incident-note").textContent = "Incidents may total more than 100% because some incidents involve both a victim and perpetrator under age 18.";
+    $("hl-incident-note").textContent = "Share of incidents, January 2017 to February 2026, that involved a person under 18 as a victim or perpetrator (possession-only offenses excluded) or involved no one under 18. See \"A note about the data\" for details.";
     $("hl-incident-note").hidden = false;
   }
 

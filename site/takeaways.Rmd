@@ -115,7 +115,7 @@ Whatever surge in youth gun violence the pandemic produced, it has substantially
 
 ## 4. Gun violence is overwhelmingly an adults-driven problem. That was true before, during, and after the pandemic-era surge in gun violence.
 
-Of all the gun violence incidents recorded in the United States, the vast majority does not involve youth or children at all. **Across the full 2017–2026 period, more than 85% of incidents involve only adults.** Just 15% of incidents involve a child or youth. Gun violence is overwhelmingly an adult phenomenon.
+Of all the gun violence incidents recorded in the United States, the vast majority does not involve youth or children at all. **Across the full 2017–2026 period, about 85% of incidents involve only adults.** Just 15% of incidents involve a child or youth. Gun violence is overwhelmingly an adult phenomenon.
 
 <figure class="chart">
 <div id="chart-incident-volume-all-time"></div>
