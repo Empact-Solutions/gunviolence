@@ -157,10 +157,23 @@
 
   function trendPlot(rows, { width, height, yMax, directLabels, xTicks, ariaLabel, formatValue = (v) => v.toFixed(1) }) {
     const marginTop = 16,
-      marginBottom = 32;
+      marginBottom = 32,
+      marginLeft = 40,
+      marginRight = directLabels ? 104 : 12;
+    // Where victims and perpetrators have the same value in the same month the
+    // two lines would sit on top of each other. Nudge the perpetrator line a
+    // few pixels to the right so both stay visible. The shift is converted to
+    // time so the line, the hover dot and the label all move together.
+    const DODGE_PX = 3;
+    const times = rows.map((d) => d.month.getTime());
+    const msPerPx = times.length > 1 ? (d3.max(times) - d3.min(times)) / Math.max(1, width - marginLeft - marginRight) : 0;
+    const dodged = rows.map((d) => ({
+      ...d,
+      x: d.group === "Perpetrators" ? new Date(d.month.getTime() + DODGE_PX * msPerPx) : d.month,
+    }));
     const labels = directLabels
       ? spreadLabels(
-          d3.groups(rows, (d) => d.group).map(([group, r]) => ({ ...r[r.length - 1], text: group })),
+          d3.groups(dodged, (d) => d.group).map(([group, r]) => ({ ...r[r.length - 1], text: group })),
           yMax,
           height - marginTop - marginBottom
         )
@@ -168,8 +181,8 @@
     return Plot.plot({
       width,
       height,
-      marginLeft: 40,
-      marginRight: directLabels ? 104 : 12,
+      marginLeft,
+      marginRight,
       marginTop,
       marginBottom,
       ariaLabel,
@@ -179,9 +192,9 @@
       color: { domain: ["Victims", "Perpetrators"], range: [PALETTE.victim, PALETTE.perp] },
       marks: [
         Plot.ruleY([0], { stroke: "#acacac" }),
-        Plot.line(rows, { x: "month", y: "value", z: "group", stroke: "group", strokeWidth: directLabels ? 3 : 2.5 }),
+        Plot.line(dodged, { x: "x", y: "value", z: "group", stroke: "group", strokeWidth: directLabels ? 3 : 2.5 }),
         Plot.text(labels, {
-          x: "month",
+          x: "x",
           y: "labelY",
           text: "text",
           fill: (d) => LABEL_COLOR[d.group],
@@ -190,11 +203,11 @@
           textAnchor: "start",
           dx: 8,
         }),
-        Plot.dot(rows, Plot.pointer({ x: "month", y: "value", fill: "group", r: 5, stroke: "#fff", strokeWidth: 2 })),
+        Plot.dot(dodged, Plot.pointer({ x: "x", y: "value", fill: "group", r: 5, stroke: "#fff", strokeWidth: 2 })),
         Plot.tip(
-          rows,
+          dodged,
           Plot.pointer({
-            x: "month",
+            x: "x",
             y: "value",
             title: (d) => `${d.entity} — ${d.group}\n${formatMonth(d.month)}: ${formatValue(d.value)}`,
             fontSize: 13,
@@ -338,19 +351,19 @@
     let heading;
     if (!perps) {
       heading = "2. Youth and children are more involved in gun violence as victims than as perpetrators.";
-      html = `Over the past ten years, ${fmtInt(victims)} youth in ${place} were victims of gun violence and none were recorded as perpetrators.`;
+      html = `From January 2017 through February 2026, ${fmtInt(victims)} youth in ${place} were victims of gun violence and none were recorded as perpetrators.`;
     } else {
       const ratio = (victims / perps).toFixed(1);
       if (ratio === "1.0") {
         heading = "2. Youth and children are involved in gun violence as both victims and perpetrators.";
-        html = `Over the past ten years, about as many youth in ${place} were victims of gun violence as were perpetrators.`;
+        html = `From January 2017 through February 2026, about as many youth in ${place} were victims of gun violence as were perpetrators.`;
       } else if (parseFloat(ratio) < 1.0) {
         heading = "2. Youth and children are more involved in gun violence as perpetrators than as victims.";
         const inverseRatio = (perps / victims).toFixed(1);
-        html = `Over the past ten years, <strong class="hl-ratio-figure">${inverseRatio}×</strong> as many youth in ${place} were perpetrators of gun violence as were victims.`;
+        html = `From January 2017 through February 2026, <strong class="hl-ratio-figure">${inverseRatio}×</strong> as many youth in ${place} were perpetrators of gun violence as were victims.`;
       } else {
         heading = "2. Youth and children are more involved in gun violence as victims than as perpetrators.";
-        html = `Over the past ten years, <strong class="hl-ratio-figure">${ratio}×</strong> as many youth in ${place} were victims of gun violence as were perpetrators.`;
+        html = `From January 2017 through February 2026, <strong class="hl-ratio-figure">${ratio}×</strong> as many youth in ${place} were victims of gun violence as were perpetrators.`;
       }
     }
     $("hl-ratio-heading").textContent = heading;
@@ -661,6 +674,8 @@
     });
     $(comparingOpen() ? "compare-slot" : "trends-slot").append($("trend-area"));
     if (focus) tab.focus();
+    if (tab.id !== "tab-county") setRateDisabled(false);
+    else if (countyData && currentCountyGeoid) renderCountySpotlight(currentCountyGeoid);
     renderTrend();
     renderHighlights();
   }
@@ -915,9 +930,20 @@
     }
   }
 
+  // The search box on the County spotlight tab shows that county in place; the
+  // one on the County map tab opens the County spotlight for the county chosen.
   function buildCountyTypeahead() {
-    const input = $("ctl-county-search");
-    const list = $("county-suggestions");
+    attachCountyTypeahead($("ctl-county-search"), $("county-suggestions"), (geoid) => {
+      renderCountySpotlight(geoid);
+      pushState();
+    });
+    attachCountyTypeahead($("ctl-cmap-county-search"), $("cmap-county-suggestions"), (geoid) => {
+      $("ctl-cmap-county-search").value = "";
+      openCountySpotlight(geoid);
+    });
+  }
+
+  function attachCountyTypeahead(input, list, onSelect) {
     let activeIdx = -1;
 
     function highlight(label, q) {
@@ -947,8 +973,7 @@
       input.value = label;
       list.hidden = true;
       activeIdx = -1;
-      renderCountySpotlight(geoid);
-      pushState();
+      onSelect(geoid, label);
     }
 
     input.addEventListener("input", () => renderSuggestions(input.value));
@@ -1022,6 +1047,8 @@
 
   let currentCountyGeoid = null;
 
+  let rateForcedOff = false;
+
   function setRateDisabled(disabled) {
     const rateRadio = document.querySelector('input[name="metric-type"][value="rate"]');
     if (!rateRadio) return;
@@ -1030,13 +1057,12 @@
     // radio group stays in a consistent state.
     if (disabled && rateRadio.checked) {
       document.querySelector('input[name="metric-type"][value="count"]').checked = true;
+      rateForcedOff = true;
+    } else if (!disabled && rateForcedOff) {
+      rateRadio.checked = true;
+      rateForcedOff = false;
     }
   }
-
-  // Re-enable the rate toggle whenever the user leaves the county spotlight.
-  tabs.forEach((tab) => {
-    if (tab.id !== "tab-county") tab.addEventListener("click", () => setRateDisabled(false));
-  });
 
   function renderCountySpotlight(geoid) {
     currentCountyGeoid = geoid;
@@ -1053,7 +1079,7 @@
 
     if (!summ || (summ.yv === 0 && summ.yp === 0)) {
       setRateDisabled(false);
-      const place = nameInfo ? `${fmtCounty(nameInfo.county, geoid)}, ${nameInfo.state}` : "this county";
+      const place = nameInfo ? `${fmtCounty(nameInfo.county, geoid)}, ${nameInfo.state},` : "this county";
       $("county-empty").querySelector("p").textContent =
         `No incidents recorded for ${place} in the Gun Violence Archive during this period.`;
       $("county-empty").hidden = false;
@@ -1065,6 +1091,9 @@
     const annYvr = (summ.yvr * 12).toFixed(1);
     const annYpr = (summ.ypr * 12).toFixed(1);
 
+    // With fewer than 6 victims (or offenses) over the whole period, the rate
+    // would rest on a handful of people, so it is left out.
+    const MIN_FOR_RATE = 6;
     $("county-stats").innerHTML = `
       <div class="county-stat">
         <span class="county-stat-value" style="color:var(--series-victim)">${summ.yv.toLocaleString()}</span>
@@ -1076,16 +1105,18 @@
         <span class="county-stat-label">Youth (12–17) offenses</span>
         <span class="county-stat-sub">Jan 2017 – Feb 2026 total</span>
       </div>
+      ${summ.yv < MIN_FOR_RATE ? "" : `
       <div class="county-stat">
         <span class="county-stat-value">${annYvr}</span>
         <span class="county-stat-label">Victim rate per 100k / yr</span>
-        <span class="county-stat-sub">10-year annualized average</span>
-      </div>
+        <span class="county-stat-sub">(annual avg, Jan 2017 – Feb 2026)</span>
+      </div>`}
+      ${summ.yp < MIN_FOR_RATE ? "" : `
       <div class="county-stat">
         <span class="county-stat-value">${annYpr}</span>
         <span class="county-stat-label">Offense rate per 100k / yr</span>
-        <span class="county-stat-sub">10-year annualized average</span>
-      </div>`;
+        <span class="county-stat-sub">(annual avg, Jan 2017 – Feb 2026)</span>
+      </div>`}`;
 
     if (rank && stateSum) {
       const sfx = (n) => { const r = n % 10, h = n % 100; return (h >= 11 && h <= 13) ? "th" : r === 1 ? "st" : r === 2 ? "nd" : r === 3 ? "rd" : "th"; };
@@ -1170,13 +1201,14 @@
 
   // ---- County map ----
   let countyMapBuilt = false;
+  let redrawCountyMap = null;
 
   function openCountySpotlight(geoid) {
     ensureCountyData().then(() => {
       const info = countyData.names[geoid];
       if (!info) return;
       $("ctl-county-search").value = `${fmtCounty(info.county, geoid)}, ${info.state}`;
-      renderCountySpotlight(geoid);
+      currentCountyGeoid = geoid;
       showView($("tab-county"));
       pushState();
       const bar = document.querySelector(".view-bar");
@@ -1257,25 +1289,31 @@
 
     function getMetric() { return $("ctl-cmap-metric").value; }
 
+    // The View switch picks annualized rates or whole-period totals.
+    function countyValue(geoid) {
+      const s = cmapSummary[geoid];
+      if (!s) return null;
+      const field = getMetric();
+      if (radio("metric-type") === "count") return s[field === "yvr" ? "yv" : "yp"];
+      return s[field] * 12;
+    }
+
     function renderCountyMap() {
       const field = getMetric(); // "yvr" or "ypr"
       const color = field === "yvr"
         ? sequentialRamp(PALETTE.victim, 9)
         : sequentialRamp(PALETTE.perp, 9);
 
-      // Build rate array for quantile scale (annualized).
+      const isCount = radio("metric-type") === "count";
+      const fmt = (v) => (isCount ? Math.round(v).toLocaleString("en-US") : v.toFixed(1));
       const vals = cFeatures
-        .map((f) => {
-          const s = cmapSummary[String(f.id).padStart(5, "0")];
-          return s ? s[field] * 12 : null;
-        })
+        .map((f) => countyValue(String(f.id).padStart(5, "0")))
         .filter((v) => v != null && v > 0);
 
       const scale = d3.scaleQuantile().domain(vals).range(color);
 
       countyPaths.attr("fill", (f) => {
-        const s = cmapSummary[String(f.id).padStart(5, "0")];
-        const v = s ? s[field] * 12 : null;
+        const v = countyValue(String(f.id).padStart(5, "0"));
         return v != null && v > 0 ? scale(v) : "#e8e8e8";
       });
 
@@ -1285,26 +1323,34 @@
       const swatches = [...color].map((c, i) => {
         const lo = i === 0 ? 0 : breaks[i - 1];
         const hi = i < breaks.length ? breaks[i] : null;
-        const label = hi != null ? `${lo.toFixed(1)}–${hi.toFixed(1)}` : `>${lo.toFixed(1)}`;
+        const label = hi != null ? `${fmt(lo)}–${fmt(hi)}` : `>${fmt(lo)}`;
         return `<span class="legend-swatch" style="background:${c}" title="${label}"></span>`;
       });
-      const metricLabel = field === "yvr" ? "Youth victim rate per 100k/yr" : "Youth offense rate per 100k/yr";
+      const people = field === "yvr" ? "victims" : "perpetrators";
+      const metricLabel = isCount ? `Youth ${people}` : `Youth ${people} per 100k/yr`;
+      const period = isCount ? "total" : "annual avg";
+      for (const option of $("ctl-cmap-metric").options) {
+        const word = option.value === "yvr" ? "victim" : "offense";
+        option.textContent = isCount ? `Youth (12–17) ${word}s` : `Youth (12–17) ${word} rate`;
+      }
       legendEl.innerHTML = `
         <span class="legend-label">Low</span>
         ${swatches.join("")}
         <span class="legend-label">High</span>
-        <span class="legend-metric">${metricLabel} (annual avg, Jan 2017 – Feb 2026)</span>`;
+        <span class="legend-metric">${metricLabel} (${period}, Jan 2017 – Feb 2026)</span>`;
     }
 
     function cmapShowTip(event, geoid, f) {
-      const s = cmapSummary[geoid];
       const n = cmapNames[geoid];
       const field = getMetric();
-      const val = s ? (s[field] * 12).toFixed(1) : null;
+      const val = countyValue(geoid);
       const name = (n ? `${fmtCounty(n.county, geoid)}, ${n.state}` : f.properties.name) || geoid;
-      const metricLabel = field === "yvr" ? "victim rate" : "offense rate";
-      cmapTip.innerHTML = val != null && +val > 0
-        ? `<strong>${name}</strong>${val} per 100k/yr (${metricLabel})`
+      const noun = field === "yvr" ? "victim" : "offense";
+      const text = radio("metric-type") === "count"
+        ? `${Math.round(val).toLocaleString("en-US")} youth ${noun}${val === 1 ? "" : "s"}`
+        : `${Number(val).toFixed(1)} per 100k/yr (${noun} rate)`;
+      cmapTip.innerHTML = val > 0
+        ? `<strong>${name}</strong>${text}`
         : `<strong>${name}</strong>No incidents recorded`;
       const [mx, my] = d3.pointer(event, cmapFrame);
       const flip = mx > cmapFrame.clientWidth * 0.6;
@@ -1348,6 +1394,7 @@
     $("ctl-cmap-metric").addEventListener("change", () => { renderCountyMap(); pushState(); });
 
     renderCountyMap();
+    redrawCountyMap = renderCountyMap;
     countyMapBuilt = true;
   }
 
@@ -1365,7 +1412,8 @@
     renderGeo();
     renderTrend();
     renderHighlights();
-    if (currentCountyGeoid && countyData) renderCountySpotlight(currentCountyGeoid);
+    if (redrawCountyMap) redrawCountyMap();
+    if (!$("panel-county").hidden && currentCountyGeoid && countyData) renderCountySpotlight(currentCountyGeoid);
     pushState();
   });
   ctl.state.addEventListener("change", onStateChange);
