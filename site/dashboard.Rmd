@@ -239,6 +239,13 @@ each year.</p>
       <option value="ypr">Youth (12–17) offense rate</option>
     </select>
   </div>
+  <div class="control county-search-control">
+    <label for="ctl-cmap-county-search">Search counties</label>
+    <div class="county-search-wrap">
+      <input type="text" id="ctl-cmap-county-search" autocomplete="off" spellcheck="false" placeholder="e.g. Cook County, Illinois" />
+      <ul class="county-suggestions" id="cmap-county-suggestions" role="listbox" hidden></ul>
+    </div>
+  </div>
 </div>
 <div id="county-map-loading" hidden><p class="chart-status">Loading county data…</p></div>
 <div id="county-map-wrap">

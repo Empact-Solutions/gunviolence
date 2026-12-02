@@ -157,10 +157,23 @@
 
   function trendPlot(rows, { width, height, yMax, directLabels, xTicks, ariaLabel, formatValue = (v) => v.toFixed(1) }) {
     const marginTop = 16,
-      marginBottom = 32;
+      marginBottom = 32,
+      marginLeft = 40,
+      marginRight = directLabels ? 104 : 12;
+    // Where victims and perpetrators have the same value in the same month the
+    // two lines would sit on top of each other. Nudge the perpetrator line a
+    // few pixels to the right so both stay visible. The shift is converted to
+    // time so the line, the hover dot and the label all move together.
+    const DODGE_PX = 3;
+    const times = rows.map((d) => d.month.getTime());
+    const msPerPx = times.length > 1 ? (d3.max(times) - d3.min(times)) / Math.max(1, width - marginLeft - marginRight) : 0;
+    const dodged = rows.map((d) => ({
+      ...d,
+      x: d.group === "Perpetrators" ? new Date(d.month.getTime() + DODGE_PX * msPerPx) : d.month,
+    }));
     const labels = directLabels
       ? spreadLabels(
-          d3.groups(rows, (d) => d.group).map(([group, r]) => ({ ...r[r.length - 1], text: group })),
+          d3.groups(dodged, (d) => d.group).map(([group, r]) => ({ ...r[r.length - 1], text: group })),
           yMax,
           height - marginTop - marginBottom
         )
@@ -168,8 +181,8 @@
     return Plot.plot({
       width,
       height,
-      marginLeft: 40,
-      marginRight: directLabels ? 104 : 12,
+      marginLeft,
+      marginRight,
       marginTop,
       marginBottom,
       ariaLabel,
@@ -179,9 +192,9 @@
       color: { domain: ["Victims", "Perpetrators"], range: [PALETTE.victim, PALETTE.perp] },
       marks: [
         Plot.ruleY([0], { stroke: "#acacac" }),
-        Plot.line(rows, { x: "month", y: "value", z: "group", stroke: "group", strokeWidth: directLabels ? 3 : 2.5 }),
+        Plot.line(dodged, { x: "x", y: "value", z: "group", stroke: "group", strokeWidth: directLabels ? 3 : 2.5 }),
         Plot.text(labels, {
-          x: "month",
+          x: "x",
           y: "labelY",
           text: "text",
           fill: (d) => LABEL_COLOR[d.group],
@@ -190,11 +203,11 @@
           textAnchor: "start",
           dx: 8,
         }),
-        Plot.dot(rows, Plot.pointer({ x: "month", y: "value", fill: "group", r: 5, stroke: "#fff", strokeWidth: 2 })),
+        Plot.dot(dodged, Plot.pointer({ x: "x", y: "value", fill: "group", r: 5, stroke: "#fff", strokeWidth: 2 })),
         Plot.tip(
-          rows,
+          dodged,
           Plot.pointer({
-            x: "month",
+            x: "x",
             y: "value",
             title: (d) => `${d.entity} — ${d.group}\n${formatMonth(d.month)}: ${formatValue(d.value)}`,
             fontSize: 13,
@@ -917,9 +930,20 @@
     }
   }
 
+  // The search box on the County spotlight tab shows that county in place; the
+  // one on the County map tab opens the County spotlight for the county chosen.
   function buildCountyTypeahead() {
-    const input = $("ctl-county-search");
-    const list = $("county-suggestions");
+    attachCountyTypeahead($("ctl-county-search"), $("county-suggestions"), (geoid) => {
+      renderCountySpotlight(geoid);
+      pushState();
+    });
+    attachCountyTypeahead($("ctl-cmap-county-search"), $("cmap-county-suggestions"), (geoid) => {
+      $("ctl-cmap-county-search").value = "";
+      openCountySpotlight(geoid);
+    });
+  }
+
+  function attachCountyTypeahead(input, list, onSelect) {
     let activeIdx = -1;
 
     function highlight(label, q) {
@@ -949,8 +973,7 @@
       input.value = label;
       list.hidden = true;
       activeIdx = -1;
-      renderCountySpotlight(geoid);
-      pushState();
+      onSelect(geoid, label);
     }
 
     input.addEventListener("input", () => renderSuggestions(input.value));
@@ -1056,7 +1079,7 @@
 
     if (!summ || (summ.yv === 0 && summ.yp === 0)) {
       setRateDisabled(false);
-      const place = nameInfo ? `${fmtCounty(nameInfo.county, geoid)}, ${nameInfo.state}` : "this county";
+      const place = nameInfo ? `${fmtCounty(nameInfo.county, geoid)}, ${nameInfo.state},` : "this county";
       $("county-empty").querySelector("p").textContent =
         `No incidents recorded for ${place} in the Gun Violence Archive during this period.`;
       $("county-empty").hidden = false;
@@ -1068,6 +1091,9 @@
     const annYvr = (summ.yvr * 12).toFixed(1);
     const annYpr = (summ.ypr * 12).toFixed(1);
 
+    // With fewer than 6 victims (or offenses) over the whole period, the rate
+    // would rest on a handful of people, so it is left out.
+    const MIN_FOR_RATE = 6;
     $("county-stats").innerHTML = `
       <div class="county-stat">
         <span class="county-stat-value" style="color:var(--series-victim)">${summ.yv.toLocaleString()}</span>
@@ -1079,16 +1105,18 @@
         <span class="county-stat-label">Youth (12–17) offenses</span>
         <span class="county-stat-sub">Jan 2017 – Feb 2026 total</span>
       </div>
+      ${summ.yv < MIN_FOR_RATE ? "" : `
       <div class="county-stat">
         <span class="county-stat-value">${annYvr}</span>
         <span class="county-stat-label">Victim rate per 100k / yr</span>
         <span class="county-stat-sub">(annual avg, Jan 2017 – Feb 2026)</span>
-      </div>
+      </div>`}
+      ${summ.yp < MIN_FOR_RATE ? "" : `
       <div class="county-stat">
         <span class="county-stat-value">${annYpr}</span>
         <span class="county-stat-label">Offense rate per 100k / yr</span>
         <span class="county-stat-sub">(annual avg, Jan 2017 – Feb 2026)</span>
-      </div>`;
+      </div>`}`;
 
     if (rank && stateSum) {
       const sfx = (n) => { const r = n % 10, h = n % 100; return (h >= 11 && h <= 13) ? "th" : r === 1 ? "st" : r === 2 ? "nd" : r === 3 ? "rd" : "th"; };
