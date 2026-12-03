@@ -72,9 +72,9 @@ collected by police. Despite the already-small rate of uncaptured
 incidents, GVA is significantly more likely to capture an incident that
 involves participants under age 18.</p>
 <p>The GVA is intended to capture all types of incidents involving
-violence using firearms, not merely incidents that involve criminal behavior. It
-includes, for instance, incidents involving accidental shootings, gun
-possession, and suicide.</p>
+violence using firearms and is not limited to incidents that involve criminal
+behavior. It includes, for instance, incidents involving accidental shootings,
+gun possession, and suicide.</p>
 <p>Some incidents recorded in the GVA involve only a person under age 18
 possessing a firearm. These incidents have no victim, do not involve shots
 being fired, and contain no mention of any offense or crime other than an
